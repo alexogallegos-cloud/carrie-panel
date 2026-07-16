@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Carrie</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:#080810;color:#fff;font-family:-apple-system,sans-serif}
+body{display:flex;flex-direction:column;padding:16px;gap:12px;max-width:420px;margin:auto;height:100%}
+#titulo{text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#444;padding-top:8px;flex-shrink:0}
+#actual{flex:1;background:#111118;border:1px solid #222230;border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:center;min-height:120px}
+#num{font-size:11px;color:#555;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+#nombre{font-size:20px;font-weight:700;line-height:1.2;margin-bottom:10px}
+#efecto{font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;display:inline-block}
+.c-off{background:#111118;color:#555}.c-amb{background:#2a1200;color:#ff8020}
+.c-azul{background:#060c28;color:#4466ff}.c-san{background:#200000;color:#ff2020}
+.c-tor{background:#040e20;color:#3388ff}.c-prt{background:#0a1a0a;color:#44aa44}
+#btn{width:100%;padding:26px;border:none;border-radius:14px;font-size:20px;font-weight:800;
+  background:#1a3a6a;color:#fff;cursor:pointer;flex-shrink:0;transition:transform .1s}
+#btn:active{transform:scale(.97);background:#122a52}
+#btn:disabled{background:#151520;color:#333}
+#sig{background:#0d0d18;border:1px solid #1a1a28;border-radius:12px;padding:14px 16px;flex-shrink:0}
+#sig-label{font-size:10px;color:#444;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+#sig-n{font-size:14px;color:#888;font-weight:600}
+#sig-e{font-size:12px;color:#555;margin-top:3px}
+#bottom{display:flex;gap:8px;flex-shrink:0;padding-bottom:4px}
+#ant{flex:1;padding:11px;border:1px solid #1a1a28;border-radius:10px;background:#111118;
+  color:#555;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+#ant:disabled{opacity:.3}
+#info{flex:1;text-align:right;font-size:11px;color:#444;display:flex;align-items:center;justify-content:flex-end}
+</style>
+</head>
+<body>
+<div id="titulo">🎭 CARRIE · Panel de Control</div>
+<div id="actual">
+  <div id="num">ESCENA 1 DE 52</div>
+  <div id="nombre">Cargando...</div>
+  <div id="efecto" class="c-off">⏳</div>
+  <div id="hint" style="font-size:12px;color:#666;font-style:italic;margin-top:12px;line-height:1.5"></div>
+</div>
+<button id="btn" onclick="siguiente()">▶ SIGUIENTE ESCENA</button>
+<div id="sig">
+  <div id="sig-label">A CONTINUACIÓN</div>
+  <div id="sig-n">—</div>
+  <div id="sig-e">—</div>
+</div>
+<div id="bottom">
+  <button id="ant" onclick="anterior()">◀ Regresar</button>
+  <div id="info">✦ DEMO</div>
+</div>
+<script>
+const E=[
+  {n:"Escena Baño",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena del baño"},
+  {n:"Diálogos Chris y Sue",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar los diálogos"},
+  {n:"Diálogos Maestros",e:"🕯️ ÁMBAR 30%",c:"c-amb",cmd:"escena/1",h:"Al terminar los diálogos"},
+  {n:"Escena Canción Carrie",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la canción"},
+  {n:"Interrogatorio Sue",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar el interrogatorio"},
+  {n:"Escena Chicos",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena"},
+  {n:"Escena Margaret y Carrie",e:"🕯️ ÁMBAR 50%",c:"c-amb",cmd:"escena/2",h:"Al terminar la escena"},
+  {n:"Canción Margaret y Carrie",e:"🕯️ ÁMBAR 25% (bajan)",c:"c-amb",cmd:"escena/3",h:"Al terminar la canción"},
+  {n:"Interrogatorio Sue",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar el interrogatorio"},
+  {n:"Escena Chris",e:"🌙 AZUL 50%",c:"c-azul",cmd:"escena/4",h:"Al terminar la canción"},
+  {n:"Canción Carrie y Margaret",e:"🌙 AZUL 20% noche",c:"c-azul",cmd:"escena/5",h:"Al terminar la canción"},
+  {n:"Diálogo Tommy y Sue",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar el diálogo"},
+  {n:"Solo Carrie — Levitación Cruz",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar el solo"},
+  {n:"Resto Canción Margaret y Carrie",e:"🌙 AZUL 20% noche",c:"c-azul",cmd:"escena/5",h:"Al terminar la canción"},
+  {n:"Escena Maestro",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena"},
+  {n:"Canción Tommy",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la canción"},
+  {n:"Escena y Canción Solo de Sue",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la canción"},
+  {n:"Escena Maestra y Chicas",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena"},
+  {n:"Canción Maestra y Carrie",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la canción"},
+  {n:"Escena Biblioteca",e:"🕯️ ÁMBAR 20%",c:"c-amb",cmd:"escena/6",h:"Al pasar a la canción"},
+  {n:"Canción Me Ayudarías",e:"🕯️ ÁMBAR 20%",c:"c-amb",cmd:"escena/6",h:"Al terminar la canción"},
+  {n:"Escena Carrie Telequinesis",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena"},
+  {n:"Escena Freddy",e:"🕯️ ÁMBAR 20%",c:"c-amb",cmd:"escena/6",h:"Al terminar la escena"},
+  {n:"Escena Tommy y Carrie — Invitación",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la invitación"},
+  {n:"Escena y Canción Margaret — Final Acto",e:"⛈️ ÁMBAR 30% + TORMENTA",c:"c-amb",cmd:"escena/7",h:"Al inicio de la canción — abren las ventanas"},
+  {n:"Telequinesis — SE CIERRAN",e:"🚪 CIERRAN solas",c:"c-prt",cmd:"escena/8",h:"Cuando Carrie usa la telequinesis"},
+  {n:"— ENTREACTO —",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al bajar el telón"},
+  {n:"Interrogatorio Sue",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar el interrogatorio"},
+  {n:"Canción La Noche Que Jamás",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la canción"},
+  {n:"Escena Tommy Sue y Maestra",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena"},
+  {n:"Escena Alumnos",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena"},
+  {n:"Escena y Canción Tommy y Sue",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la canción"},
+  {n:"Escena ¿Por qué no? — Carrie",e:"🕯️ ÁMBAR 25%",c:"c-amb",cmd:"escena/9",h:"Cuando Carrie dice ¡NO!"},
+  {n:"Escena Carrie y Margaret",e:"🕯️ ÁMBAR 25%",c:"c-amb",cmd:"escena/9",h:"Al pasar a la siguiente escena"},
+  {n:"Escena Tommy y Carrie",e:"🕯️ ÁMBAR 25%",c:"c-amb",cmd:"escena/9",h:"Al terminar la invitación"},
+  {n:"Canción Margaret",e:"🌙 ÁMBAR→AZUL 25% → ⚫ golpe",c:"c-azul",cmd:"escena/10",h:"Al terminar la canción — apaga de golpe"},
+  {n:"Llegada al Baile",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena"},
+  {n:"Escena Maestra Tommy y Carrie",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la escena"},
+  {n:"Canción Maestra y Carrie",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la canción"},
+  {n:"Escena Tommy y Carrie",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la invitación"},
+  {n:"Canción Soñando en mi Disfraz",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al terminar la canción"},
+  {n:"Música 23 — Baile de Chris y Billy",e:"🌙 AZUL 25% abre despacio",c:"c-azul",cmd:"escena/11",h:"Al pasar a Música 24"},
+  {n:"Música 24 — Clímax",e:"🌙 AZUL 25%",c:"c-azul",cmd:"escena/12",h:"Al pasar a Música 25"},
+  {n:"Música 25 — Alma Mater",e:"🌙 AZUL 25%",c:"c-azul",cmd:"escena/12",h:"Cuando cae la sangre sobre Carrie"},
+  {n:"CAÍDA DE SANGRE",e:"🩸 ROJO 100%",c:"c-san",cmd:"escena/13",h:"Cuando inicia la destrucción"},
+  {n:"DESTRUCCIÓN",e:"🩸 ROJO 100% + TORMENTA",c:"c-san",cmd:"escena/14",h:"Cuando Carrie sale del escenario"},
+  {n:"Salida Carrie",e:"⚫ Fade out 5 segundos",c:"c-off",cmd:"escena/19",h:"Cuando termina el apagado — Margaret entra"},
+  {n:"Escena Margaret",e:"🕯️ ÁMBAR 20%",c:"c-amb",cmd:"escena/15",h:"Cuando apuñalan a Carrie"},
+  {n:"Apuñalan a Carrie",e:"🩸 ROJO 25%",c:"c-san",cmd:"escena/16",h:"Cuando muere Margaret"},
+  {n:"Muerte de Margaret",e:"⚫ Apagan paulatinas 5s",c:"c-off",cmd:"escena/17",h:"Cuando muere Carrie — ya apagadas"},
+  {n:"Muerte de Carrie",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"Al inicio del epílogo"},
+  {n:"Epílogo",e:"🕯️ ÁMBAR 25% suave",c:"c-amb",cmd:"escena/18",h:"Al terminar la canción — ya apagadas"},
+  {n:"Última frase — FIN",e:"⚫ APAGADAS",c:"c-off",cmd:"escena/off",h:"FIN DE LA OBRA"},
+];
+let idx=0,proc=false;
+function render(){
+  const a=E[idx],s=E[idx+1],T=E.length;
+  document.getElementById('num').textContent=`ESCENA ${idx+1} DE ${T}`;
+  document.getElementById('nombre').textContent=a.n;
+  const ef=document.getElementById('efecto');
+  ef.textContent=a.e;ef.className=a.c;
+  document.getElementById('hint').textContent='↓ '+( a.h||'Al cambio de escena');
+  if(s){document.getElementById('sig-n').textContent=`${idx+2}. ${s.n}`;document.getElementById('sig-e').textContent=s.e;}
+  else{document.getElementById('sig-n').textContent='— FIN DE LA OBRA —';document.getElementById('sig-e').textContent='';}
+  const b=document.getElementById('btn');
+  b.disabled=proc||idx>=T-1;
+  b.textContent=proc?'⏳ Procesando...':(idx>=T-1?'✓ FIN':'▶ SIGUIENTE ESCENA');
+  document.getElementById('ant').disabled=proc||idx<=0;
+  document.getElementById('info').textContent=proc?'enviando...':'✦ DEMO';
+}
+function cmd(i){
+  proc=true;render();
+  var delay=E[i].c==='c-off'?300:800;
+  setTimeout(()=>{proc=false;render();},delay);
+}
+function siguiente(){if(proc||idx>=E.length-1)return;idx++;render();cmd(idx);}
+function anterior(){if(proc||idx<=0)return;idx--;render();cmd(idx);}
+
+render();
+</script>
+</body>
+</html>
